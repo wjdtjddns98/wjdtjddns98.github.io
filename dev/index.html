@@ -242,43 +242,45 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
   <div class="proj">
 
   <article id="p-zenith">
-    <div class="head"><h3>제니스 Zenith</h3><span class="pill">개발 중 · 사내 테스트</span></div>
+    <div class="head"><h3>제니스 Zenith</h3><span class="pill done">실사용 중 · MVP 2026-10-28</span></div>
     <div class="meta"><span>01 / 03</span><span>2026.08 – 현재</span><span>백엔드 겸 PM · 2인 팀(프론트 1)</span></div>
-    <p class="one">채팅·문서 공동편집·등급별 게시판·전자결재·근태에 사내 문서를 근거로 답하는 AI 어시스턴트를 합친 15명 규모 사내 협업툴.</p>
+    <p class="one">채팅·문서 공동편집·등급별 게시판·전자결재·근태에 사내 문서를 근거로 답하는 AI 어시스턴트를 합친 15명 규모 사내 업무 플랫폼. 2026-11-16 부터 전 직원이 실사용.</p>
     <div class="ba demo">
       <figure><figcaption>시연 영상 · 7분 · 문서 공동편집 → 채팅 /ai 각주 → 등급별 게시판 → 전자결재</figcaption>
       <div class="vid wide"><video controls preload="none" playsinline poster="../media/zenith-demo.jpg" src="../media/zenith-demo.mp4"></video></div></figure>
     </div>
     <dl class="ps">
-      <dt>문제</dt><dd>업무 대화와 문서가 외부 SaaS 여러 곳에 흩어져 있었고, 회사 문서를 알고 답해 주는 AI 가 없었습니다.</dd>
+      <dt>문제</dt><dd>결재는 종이였고, 승인 하나에 이사·대표 자리를 차례로 찾아가야 했습니다. 대화·문서·공지를 한곳에 두는 사내 도구도, 회사 문서를 알고 답해 주는 AI 도 없었습니다.</dd>
       <dt>해결</dt><dd>자체 서버 한 대에 모으고, 문서·게시글·결재·근태를 도구로 읽는 AI 어시스턴트를 얹었습니다. AI 호출은 provider 모듈 한 곳으로만 나가게 경계를 두어 공급자를 바꿔도 나머지 코드는 그대로입니다.</dd>
     </dl>
     <div class="ledger">
-      <div><span class="v">343</span><span class="k">백엔드 테스트 함수</span></div>
+      <div><span class="v">413</span><span class="k">백엔드 테스트 함수</span></div>
       <div><span class="v">56ms</span><span class="k">통합검색 · 메시지 6만 건 규모</span></div>
-      <div><span class="v">14.7ms</span><span class="k">채팅 전달 p95 (로컬 측정)</span></div>
-      <div><span class="v">487</span><span class="k">머지된 PR · 백엔드는 단독</span></div>
+      <div><span class="v">15.4ms</span><span class="k">채팅 전달 P95 · 동시편집 P95 7.1ms (실서버 실측)</span></div>
+      <div><span class="v">697</span><span class="k">머지된 PR(본인 144) · 백엔드는 단독</span></div>
     </div>
-    <dl class="ps"><dt>아키텍처</dt><dd>FastAPI 프로세스 하나가 REST · WebSocket(채팅·알림·presence) · Yjs 릴레이(pycrdt)를 함께 담고, PostgreSQL 16(FTS tsvector 생성 컬럼 + pgvector) · Redis(세션·presence) · MinIO(첨부) 를 쓴다. Caddy 가 TLS 와 정적 프론트를 맡고, 외부 접속은 Tailscale. AI 호출은 <span class="mono">app/ai/provider.py</span> 한 곳으로만 나가고, 임베딩은 사내 Ollama 의 bge-m3. 답변 생성은 백그라운드 태스크가 DB 에 쓰고 WebSocket 은 구독만 한다. 권한 판정은 서비스 계층 함수 한 곳(<span class="mono">can_view_*</span>)으로 모아 REST·검색·AI 도구가 같은 함수를 부른다. Alembic 마이그레이션, pg_dump 일일 백업, Prometheus 지표, Docker Compose 로 서버 한 대에 배포.</dd></dl>
+    <dl class="ps"><dt>아키텍처</dt><dd>FastAPI 프로세스 하나가 REST · WebSocket(채팅·알림·presence) · Yjs 릴레이(pycrdt)를 함께 담고, PostgreSQL 16(FTS tsvector 생성 컬럼 + pgvector) · Redis(세션·presence) · MinIO(첨부) 를 쓴다. Caddy 가 사내 CA 인증서로 HTTPS 와 정적 프론트를 맡고, 외부 접속은 Tailscale. 직원 PC 의 Tauri 데스크톱 앱은 <span class="mono">/desktop/latest.json</span> 으로 서명된 자동 업데이트를 받는다. 구형 .hwp 변환(pyhwp)은 별도 컨테이너. AI 호출은 <span class="mono">app/ai/provider.py</span> 한 곳으로만 나가고, 임베딩은 사내 Ollama 의 bge-m3. 답변 생성은 백그라운드 태스크가 DB 에 쓰고 WebSocket 은 구독만 한다. 권한 판정은 서비스 계층 함수 한 곳(<span class="mono">can_view_*</span>)으로 모아 REST·검색·AI 도구가 같은 함수를 부른다. Alembic 마이그레이션, DB·첨부 일일 백업, Prometheus 지표, Docker Compose 로 서버 한 대에 배포. 회사별로 DB·api 컨테이너를 따로 띄우는 다중 스택(<span class="mono">infra/hosted</span>)도 준비.</dd></dl>
     <ul class="dec">
       <li><span><b>근거를 다는 사내 AI.</b> Claude tool use에 FTS와 pgvector(bge-m3) 결과를 RRF로 합친 하이브리드 검색을 붙여 답변마다 각주를 답니다. 규정 전문 투입, 문서·첨부 읽기, 엑셀 생성, 채팅 <span class="mono">/ai</span> 명령까지 도구로 확장했습니다.</span></li>
       <li><span><b>AI 도 권한 밖은 못 본다.</b> AI 가 쓰는 검색·열람 도구는 질문한 사람의 권한 그대로만 동작합니다. 임원 글은 사원에게 403, 결재 열람은 기안자·결재선 관계로 판정하고, 이 경계를 테스트로 고정했습니다.</span></li>
       <li><span><b>공급자 전환과 스트리밍 분리.</b> 로컬 Ollama 로 시작해 품질·운영 부담을 실측한 뒤 Claude API 로 바꿨습니다. 답변 생성을 WebSocket 연결과 분리해 화면을 다시 열어도 만들던 답을 이어 받습니다.</span></li>
       <li><span><b>보안 하드닝.</b> CSP를 Report-Only에서 실제 적용으로 승격했습니다. 로그아웃 시 Clear-Site-Data를 보내고, 첨부는 실제 글에 실린 파일만 올린 본인만 다시 쓸 수 있게 막았습니다.</span></li>
       <li><span><b>2인 트렁크 운영.</b> OpenAPI 계약 테스트로 FE↔BE 명세가 최신인지 CI가 검사합니다. 사람 대신 AI 교차 리뷰를 거쳐 self-merge하고, 하루 9~12건 PR 을 머지한 날도 있습니다. 계약이 바뀌면 당일 프론트가 인수하는 이슈 체계를 운영했습니다.</span></li>
+      <li><span><b>파일 가져오기는 상한부터.</b> docx·xlsx·hwpx·hwp·pdf 를 편집기 문서로 바꾸면서, 결과가 Yjs 업데이트 하나가 되어 소켓 프레임 1MB 를 넘으면 본문이 통째로 사라지는 걸 찾았습니다. 글자 바이트가 아니라 Yjs 크기 어림으로 행·항목 경계에서 끊고, 변환은 세마포어 2건, XML 압축 해제 2MB·셀 2천만 칸 상한을 두었습니다.</span></li>
+      <li><span><b>끝은 날짜가 아니라 게이트.</b> 동시편집·채팅 지연을 실서버에서 재고 10-28 에 MVP 를 닫았고, 성공 기준별 테스트 162건을 다시 돌린 뒤 11-16 에 테스트 데이터를 비우고 실사용으로 넘겼습니다. 이후 2주간 직원 제보 39건을 머지해 앱 자동 업데이트로 내보냈습니다.</span></li>
     </ul>
     <div class="deep">
       <div><h4>한 앱에 들어간 것 — 전부 백엔드 단독</h4>
       <ul class="mods">
         <li><b>인증</b> <span>JWT → 쿠키 세션 전환, refresh 회전, 로그아웃 시 Clear-Site-Data, CSRF</span></li>
         <li><b>채팅</b> <span>WebSocket 채널·DM, 첨부, 멘션 알림, 접속 상태. 소켓은 앱 전체에 하나</span></li>
-        <li><b>문서 공동편집</b> <span>Yjs 릴레이 + pycrdt 서버 영속화, 버전, 댓글, 30일 휴지통</span></li>
+        <li><b>문서 공동편집</b> <span>Yjs 릴레이 + pycrdt 서버 영속화, 버전, 댓글, 30일 휴지통. docx·xlsx·hwpx·구형 hwp·pdf 가져오기, 문서 잠금, 개인 폴더</span></li>
         <li><b>등급별 게시판</b> <span>임원 글은 사원에게 제목 마스킹, 본문은 403. 고정글, 열람 감사 로그</span></li>
         <li><b>⌘K 통합검색</b> <span>tsv 생성 컬럼 + GIN, 권한 필터를 SQL 안에서. 6만 건에서 56ms</span></li>
         <li><b>전자결재·근태</b> <span>결재선·승인·반려·위임, 열람은 기안자·결재선 관계로 판정. 휴가·연차·초과근무</span></li>
         <li><b>협업 공간·CRM</b> <span>프로젝트 칸반, 기관·담당자·안건·활동</span></li>
         <li><b>AI 어시스턴트</b> <span>아래 별도</span></li>
-        <li><b>인프라</b> <span>Docker Compose, Caddy TLS, MinIO, pg_dump 일일 백업, Prometheus, Tailscale 외부 접속</span></li>
+        <li><b>인프라</b> <span>Docker Compose, Caddy, 사내 CA HTTPS, MinIO, DB·첨부 일일 백업, Prometheus, Tailscale. 데스크톱 앱(Tauri) 자동 업데이트, 회사별 다중 스택</span></li>
       </ul></div>
       <div><h4>AI 어시스턴트 — 검색봇에서 업무 도구로</h4>
       <ol class="flow">
@@ -286,10 +288,10 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
         <li><b>근거 검색</b>FTS + pgvector(bge-m3) 를 RRF 로 합친 하이브리드. 답변마다 각주, 진행 상황은 status 이벤트</li>
         <li><b>범위·권한</b>폴더 id 로 scope 지정. 검색·열람 도구는 질문한 사람의 권한 그대로. 결재·근태·자료실도 같은 규칙</li>
         <li><b>용도 재정의</b>규정 전문 투입(프롬프트 캐싱), 팩트체커 /ai/check, 문서 인용·정합성 검사, 웹 검색</li>
-        <li><b>읽기·쓰기</b>문서 전문·첨부(PDF·xlsx·docx·hwp) 읽기, 엑셀 생성, 파일 수정, 채팅 /ai 명령</li>
+        <li><b>읽기·쓰기</b>문서 전문·첨부(PDF·xlsx·docx·hwp) 읽기, 엑셀 생성, 새 문서 만들기, 파일 수정, 채팅 /ai 명령(방의 최근 대화 포함)</li>
         <li><b>연결 분리</b>답변 생성을 WebSocket 과 떼어, 화면을 다시 열어도 만들던 답을 이어 받음</li>
       </ol></div>
-      <div><h4>연표 — 기안에서 라이브 테스트까지</h4>
+      <div><h4>연표 — 기안에서 실사용까지</h4>
       <dl class="log">
         <dt>07-31</dt><dd>레포 생성. PRD·ERD·API 명세·사업계획서를 Notion 정본으로, 경영진 착수 승인(개발 2명·8주)</dd>
         <dt>09-04</dt><dd>AI 공급자 결정: 로컬 Ollama 실측 후 Claude API 로. provider 모듈 하나만 바뀜</dd>
@@ -302,7 +304,13 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
         <dt>10-12</dt><dd>AI 대화 저장, 검색 도구+각주, 협업 공간</dd>
         <dt>10-13</dt><dd>벡터 검색(bge-m3·RRF), 폴더 scope</dd>
         <dt>10-14~15</dt><dd>AI 용도 재정의 — 규정 투입·팩트체커·cite/conform·웹 검색·첨부 읽기·/ai·파일 수정. 이틀간 PR 21건 머지</dd>
-        <dt>10-26</dt><dd>계약 변경 4건 당일 프론트 인수. 커밋 484 · PR 487(본인 99) · 테스트 343</dd>
+        <dt>10-26</dt><dd>계약 변경 4건 당일 프론트 인수</dd>
+        <dt>10-28</dt><dd><b>MVP 완료.</b> 마지막 게이트 실서버 실측 — 동시편집 반영 P95 7.1ms(충돌 0), 채팅 전달 P95 15.4ms</dd>
+        <dt>11-09~10</dt><dd>파일 가져오기 — docx·xlsx·hwpx 를 편집기 문서로, 서식 4차까지(글꼴·표 테두리·칸 안의 표). 구형 .hwp 는 pyhwp 별도 컨테이너</dd>
+        <dt>11-11~13</dt><dd>회사별 다중 스택 인프라, PDF 가져오기, AI 가 새 문서 생성, 초기 비밀번호 강제 변경, 백업에 첨부 포함</dd>
+        <dt>11-16</dt><dd><b>실사용 전환.</b> 테스트 데이터 비우고 직원 PC 에 .msi 설치. 사내 CA HTTPS, 앱 자동 업데이트, 기준별 테스트 162건 재검증. 이날 직원 제보로 PR 37건 머지(문서 잠금·개인 폴더·결재선 선택·완료 문서함·메시지 공감)</dd>
+        <dt>11-17~27</dt><dd>유지보수 — 제보·개선 요청 39건 반영, 앱 0.1.2 → 0.1.6 자동 배포. 11-26 재측정: 주요 GET 60개 전부 30ms 이하</dd>
+        <dt>11-30</dt><dd>커밋 627 · PR 697(본인 144) · 테스트 413 · Notion 정본 04 v1.28 까지 반영</dd>
       </dl></div>
     </div>
     <div class="deep"><div><h4>트러블슈팅 — 운영일지에서</h4>
@@ -317,9 +325,16 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
 <tr><td>AI 스트리밍 중 연결 끊기면 답변 유실 (10-15)</td><td>생성이 HTTP 커넥션 수명에 묶임</td><td>생성을 커넥션에서 분리, 되읽기·이어받기 (#430)</td><td>프론트 "AI 대화 복원" 연동 확인</td></tr>
 <tr><td>벡터 색인 중 임베딩 실패 시 옛 청크 잔존, 동시 색인 경합 (10-13)</td><td>비동기 색인에 직렬화·실패 처리 없음</td><td>색인 직렬화, fail-closed(실패해도 옛 청크 삭제), 질문 임베딩 8초 타임아웃 → FTS 폴백 (#374)</td><td>하이브리드 RRF 테스트</td></tr>
 <tr><td>채널명 매칭 깨짐 (10-26)</td><td>한글 호환 자모가 NFKC 정규화에서 안 걸러짐</td><td>정규화 보정 (#531)</td><td>101 tests green</td></tr>
+<tr><td>팩트체크가 "AI 가 빈 답을 냈습니다" 503 (11-02)</td><td>주장 30개 문서에서 도구 라운드 3번을 다 쓰고, 마지막 턴이 thinking 블록만 내고 글 없이 끝남 — 모델이 마지막 라운드임을 모름</td><td>마지막 라운드 시작 때 직전 tool_result 뒤에 "답만 하라" 안내를 붙임 (#560)</td><td>같은 문서 재현: 마지막 턴이 4천 자 JSON 을 냄</td></tr>
+<tr><td>docx 변환이 20초·660MB (11-09)</td><td>31KB zip 안에 30만 문단 — 압축 폭탄을 mammoth 가 그대로 읽음</td><td>본문 XML 압축 해제 2MB 상한, xlsx 는 선언 범위 2천만 칸 넘으면 거절 (#567·#570)</td><td>상한 테스트, Codex 리뷰 지적 반영</td></tr>
+<tr><td>큰 표를 가져오면 본문이 통째로 사라짐 (11-09)</td><td>빈 셀 하나가 Yjs 로 130 바이트 — 글자 500KB 표가 3.7MB 업데이트가 되어 소켓 프레임 1MB 초과로 연결 종료</td><td>글자 바이트 대신 Yjs 크기 어림(글자 + 요소당 64)으로 행·항목 경계에서 끊음 (#570)</td><td>테스트가 pycrdt 로 실제 업데이트 크기를 잼</td></tr>
+<tr><td>팩트체크 무응답 제보 (11-13)</td><td>감사 기록에 122초 간격 재시도 — 3만 자 계약서 85초, 웹 검색 켜면 120초 상한 초과</td><td>시간 상한 120 → 300초 (#614)</td><td>실서버 실측 2건으로 상한 근거</td></tr>
+<tr><td>재부팅한 날 백업이 없음 — 실서버 7일분 (11-13)</td><td>backup 이 db 와 같이 떠서 pg_dump 가 Connection refused 뒤 24시간 잠. 첨부(MinIO) 는 백업에 없었음</td><td>pg_isready 대기 + 실패 시 1시간 뒤 재시도, 첨부 tgz 14일 보관, 복구는 검증 뒤 볼륨 비움 (#604)</td><td>복구 리허설 통과</td></tr>
+<tr><td>채팅 /ai 가 앞 질문을 모름 (11-16 제보)</td><td>설계가 "그 메시지와 첨부만"</td><td>그 방의 최근 대화를 턴으로 넣되, 편집된 질문·실패 문답은 제외 (#625)</td><td>보안 리뷰 지적 4건 반영</td></tr>
+<tr><td>CI 가 간헐적으로 KeyError (11-16)</td><td>감사 기록을 정렬 없이 [-1] 로 집음 — 한 트랜잭션 안은 at 이 같고 id 는 랜덤 uuid</td><td>reason 으로 골라냄 (#657)</td><td>#655 CI 재현 후 green</td></tr>
 </tbody></table></div>
     </div></div>
-    <div class="stack"><span>Claude API (tool use)</span><span>pgvector</span><span>bge-m3</span><span>FastAPI</span><span>PostgreSQL 16</span><span>WebSocket</span><span>Yjs/pycrdt</span><span>MinIO</span><span>Docker Compose</span><span>Caddy</span><span>Tailscale</span><span>GitHub Actions</span></div>
+    <div class="stack"><span>Claude API (tool use)</span><span>pgvector</span><span>bge-m3</span><span>FastAPI</span><span>Tauri 2</span><span>PostgreSQL 16</span><span>WebSocket</span><span>Yjs/pycrdt</span><span>MinIO</span><span>Docker Compose</span><span>Caddy</span><span>Tailscale</span><span>GitHub Actions</span></div>
     <div class="links"><a href="https://github.com/N-utti/zenith">GitHub ↗</a><span class="label">배포: 사내망 전용</span></div>
   </article>
 
@@ -674,7 +689,7 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
       <p><b>그런 말을 할 수 있었던 건 누띠에서 한 번 증명했기 때문입니다.</b> 회사 사이드 프로젝트로 반려견 간식 브랜드를 "해볼 사람"을 구하길래 손을 들었는데, 개발팀이 없었습니다. 입사 첫날 Notion 에 일일보고·스크럼·주간보고 체계를 세우고 커밋 기반으로 자동화했고, 간식 계산기와 카페24 쇼핑몰을 직접 만들었고, OEM 소싱과 통신판매업 신고까지 했습니다. 저는 코딩을 1년 배웠고 현업 경험이 없었지만, AI 를 팀원처럼 쓰면 경험의 공백을 실행력으로 메울 수 있다는 걸 거기서 체감했습니다.</p>
       <p><b>Lead-Crawler 는 그 약속의 결과입니다.</b> 6월 18일 기안, 7월 초 사내망 배포. 발견(국내외 공시·명부 18개국, 커서 저장·병렬) → 도메인 해석(검색 3단계 폴백, 애매하면 LLM 중재) → 실존 확인 → 연락처 5단계 추출(정적 HTML → 헤드리스 → OCR → API → Claude Vision, 앞에서 찾으면 멈춤) → 검수 큐. 비싼 모델은 맨 끝에만 두고, 워치독·재시작 재개·월 예산 가드·dry-run 기본값으로 무인 운영했습니다. 7명이 하던 일을 3명이 하고, 월 인건비는 1,000만 원에서 400만 원이 됐습니다. 운영하면서 검수 큐 조회가 2.4만 행에서 느려져 EXPLAIN ANALYZE 로 상관 서브쿼리 24,470회를 찾아 LEFT JOIN 으로 884ms → 73ms 로 줄였고, 비용 원장 버그로 디스패치가 이틀 멈춘 뒤엔 "안전장치가 작동한 것도 알림이 가야 한다"를 배웠습니다. 효과는 제가 아니라 검증팀이 자기 보고서로 쟀습니다. 수작업 추출 998건 → 0건, 검증 처리량 +57%.</p>
       <p><b>실패도 있었습니다.</b> 같은 시기에 브랜드로 사람을 데려오려고 AI 쇼츠 자동 제작, 승인형 SNS 답글, 강아지 사진 놀이터를 만들었습니다. 셋 다 기술은 돌아갔습니다. 영상 모델을 네 번 바꿔 편당 $1.45 까지 내렸고, 정확히 한 번 발송을 partial unique index 로 보증했고, 놀이터의 잡 큐는 Redis 없이 <span class="mono">SKIP LOCKED</span> 로 풀고 크레딧은 append-only 원장으로 불일치 0건을 만들었습니다. 그런데 사람이 오지 않았습니다. 만드는 쪽은 자동화됐는데 보는 사람을 모으는 쪽은 개발로 풀 문제가 아니었습니다. 비용·생성 건수·트래픽을 보고 셋 다 접었고, 거기서 만든 fail-safe 팩트체크·비용 원장·큐 설계는 사내 서비스로 가져갔습니다.</p>
-      <p><b>제니스도 자발적인 기안이었습니다.</b> 회사는 종이 결재였습니다. 결재 하나 받으려면 이사, 대표 자리를 차례로 찾아다녀야 했습니다. 채팅·Yjs 공동편집·등급별 게시판·전자결재·근태를 한 앱에 모으는 협업툴을 기안하고, 회사 문서를 근거로 답하는 AI 어시스턴트를 얹었습니다. FTS 와 pgvector 를 RRF 로 합친 하이브리드 검색에 각주를 달고, AI 가 쓰는 도구는 일반 API 와 같은 권한 함수를 호출하게 해 질문자 권한 밖은 코드로 못 보게 했습니다. 처음엔 로컬 LLM 으로 가려 했지만 GPU 와 제 배움이 부족해 실측 끝에 Claude API 로 바꿨고, 그때 바뀐 건 provider 모듈 하나였습니다. JWT 헤더는 쿠키 세션으로 옮기고 refresh 회전·CSP·Clear-Site-Data 를 넣었습니다. 프론트 1명과 2인 트렁크, 사람 상호 리뷰 없이 AI 교차검증과 OpenAPI 계약 테스트로 하루 9~12건을 머지합니다. 백엔드 테스트 343개, 지금은 라이브 테스트 중입니다.</p>
+      <p><b>제니스도 자발적인 기안이었습니다.</b> 회사는 종이 결재였습니다. 결재 하나 받으려면 이사, 대표 자리를 차례로 찾아다녀야 했습니다. 채팅·Yjs 공동편집·등급별 게시판·전자결재·근태를 한 앱에 모으는 업무 플랫폼을 기안하고, 회사 문서를 근거로 답하는 AI 어시스턴트를 얹었습니다. FTS 와 pgvector 를 RRF 로 합친 하이브리드 검색에 각주를 달고, AI 가 쓰는 도구는 일반 API 와 같은 권한 함수를 호출하게 해 질문자 권한 밖은 코드로 못 보게 했습니다. 처음엔 로컬 LLM 으로 가려 했지만 GPU 와 제 배움이 부족해 실측 끝에 Claude API 로 바꿨고, 그때 바뀐 건 provider 모듈 하나였습니다. JWT 헤더는 쿠키 세션으로 옮기고 refresh 회전·CSP·Clear-Site-Data 를 넣었습니다. 프론트 1명과 2인 트렁크, 사람 상호 리뷰 없이 AI 교차검증과 OpenAPI 계약 테스트로 하루 9~12건을 머지합니다. 백엔드 테스트 413개. 10월 28일 MVP 를 닫고 11월 16일부터 전 직원이 실사용 중이며, 지금은 직원 제보를 당일 반영하는 유지보수 단계입니다.</p>
       <p><b>이 방식을 혼자 쥐고 있지 않았습니다.</b> 디자이너와 합류한 프론트엔드 개발자를 직접 온보딩하고 AI 를 팀원처럼 부리는 법을 교육했습니다. 그 뒤로 팀 전체의 속도가 눈에 띄게 올라갔습니다. 저 혼자 빨라지는 게 아니라 팀이 그렇게 일하도록 세팅하는 것, 저는 그게 더 큰 레버리지라고 믿습니다.</p>
       <p><b>코드 대부분은 Claude Code 로 짓습니다.</b> 제 일은 무엇을 만들지 정하고, 데이터 흐름과 실패 경로를 설계하고, 나온 코드를 리뷰·테스트·운영으로 검증하는 것입니다. AI 가 짠 코드가 왜 안 도는지 잡는 건 제 몫이었습니다. yuv444p 출력으로 재생이 안 되던 회귀, 잡 조회와 lease 획득이 별도 트랜잭션이라 두 워커가 같은 잡을 집던 레이스, 정렬 키에 숨은 상관 서브쿼리. 전부 AI 가 짜고 제가 찾았습니다. 낭비를 발견하면 기계를 만들고, 사람에게는 판단만 남깁니다. 제가 하던 일을 없애는 것도 주저하지 않습니다.</p>
       <p><b>이직하려는 이유는 하나입니다.</b> 지금 회사엔 사수도 CTO 도 없습니다. 반년 동안 혼자 결정하고 혼자 책임지며 여기까지 왔지만, 제가 내린 설계 판단이 맞는지 봐 줄 사람이 없었습니다. 실행력은 증명했으니, 이제 그 실행이 올바른 방향인지 가르쳐 줄 수 있는 팀에서 제대로 배우고 싶습니다.</p>
@@ -688,7 +703,7 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
   </div>
 </section>
 
-<footer>수치 출처: 각 프로젝트의 Notion 문서·데일리 리포트와 git 기록 (2026-10-27 기준). 지연 시간 중 '로컬 측정'은 네트워크 구간을 뺀 값입니다.</footer>
+<footer>수치 출처: 각 프로젝트의 Notion 문서·데일리 리포트와 git 기록 (2026-11-30 기준). 지연 시간 중 '로컬 측정'은 네트워크 구간을 뺀 값입니다.</footer>
 </div>
 <script>
 document.getElementById('copy').addEventListener('click',function(){
