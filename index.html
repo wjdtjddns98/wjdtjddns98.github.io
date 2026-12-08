@@ -308,14 +308,14 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
     <dl class="ps">
       <dt>바뀐 업무</dt><dd>종이 결재와 자리마다 찾아가 받던 승인 → 결재함 하나. 대화·문서·공지 → 회사 서버 안의 앱 하나. "규정이 뭐였지", "저번 결재 어디 있지"를 사람 대신 AI 가 근거 각주를 달아 답합니다. 채팅에서 <span class="mono">/ai</span> 로 바로 부르고, 엑셀도 만들어 줍니다.</dd>
       <dt>도입 방법</dt><dd>PRD·사업계획서를 쓰고 경영진 보고로 착수 승인(개발 2명, 8주). 프론트 1명과 트렁크 방식으로 매일 머지, 3인 실서버 라이브 테스트로 지적을 받아 당일 반영. AI 는 로컬 모델로 시작해 품질·운영 부담을 실측한 뒤 Claude API 로 전환했습니다. 날짜가 아니라 게이트로 끝을 정했습니다 — 동시편집·채팅 지연을 실서버에서 재고 10-28 에 MVP 를 닫았고, 기준별 테스트 162건을 다시 돌린 뒤 11-16 에 테스트 데이터를 비우고 실사용으로 넘겼습니다.</dd>
-      <dt>쓰는 사람</dt><dd>전 직원 15명. 임원·직원 등급이 다르고 결재선이 있는 조직입니다. 2026-11-16 부터 직원 PC 에 설치한 데스크톱 앱으로 실사용 중이고, 제보는 당일 고쳐 자동 업데이트로 내보냅니다(2주간 39건, 앱 5번 갱신). 지금은 유지보수 단계입니다.</dd>
+      <dt>쓰는 사람</dt><dd>전 직원 15명. 임원·직원 등급이 다르고 결재선이 있는 조직입니다. 2026-11-16 부터 직원 PC 에 설치한 데스크톱 앱으로 실사용 중이고, 제보는 당일 고쳐 자동 업데이트로 내보냅니다(3주간 62건, 앱 8번 갱신). 지금은 유지보수 단계입니다.</dd>
       <dt>거버넌스</dt><dd>AI 는 질문한 사람의 권한 그대로만 열람(임원 글 403, 결재는 기안자·결재선 관계로 판정). 외부 호출은 모듈 한 곳으로만. 사용자 데이터는 프롬프트에서 데이터 구간으로 격리. 열람은 감사 로그.</dd>
     </dl>
     <div class="ledger">
       <div><span class="v">15명</span><span class="k">전 직원 실사용 · 2026-11-16 전환 · 등급 2단 + 결재선</span></div>
-      <div><span class="v">413</span><span class="k">권한·계약을 고정한 백엔드 테스트</span></div>
+      <div><span class="v">432</span><span class="k">권한·계약을 고정한 백엔드 테스트</span></div>
       <div><span class="v">56ms</span><span class="k">권한 필터 포함 통합검색 · 메시지 6만 건</span></div>
-      <div><span class="v">697</span><span class="k">머지 PR(본인 144) · 2인 트렁크 운영</span></div>
+      <div><span class="v">722</span><span class="k">머지 PR(본인 167) · 2인 트렁크 운영</span></div>
     </div>
     <ul class="dec">
       <li><span><b>공급자를 바꿔도 조직 규칙은 그대로.</b> Ollama → Claude API 전환 때 바뀐 건 provider 모듈 하나. 권한·감사·반출 경계는 그 바깥에 있어 손대지 않았습니다.</span></li>
@@ -363,7 +363,8 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
         <dt>11-11~13</dt><dd>회사별 다중 스택 인프라, PDF 가져오기, AI 가 새 문서 생성, 초기 비밀번호 강제 변경, 백업에 첨부 포함</dd>
         <dt>11-16</dt><dd><b>실사용 전환.</b> 테스트 데이터 비우고 직원 PC 에 .msi 설치. 사내 CA HTTPS, 앱 자동 업데이트, 기준별 테스트 162건 재검증. 이날 직원 제보로 PR 37건 머지(문서 잠금·개인 폴더·결재선 선택·완료 문서함·메시지 공감)</dd>
         <dt>11-17~27</dt><dd>유지보수 — 제보·개선 요청 39건 반영, 앱 0.1.2 → 0.1.6 자동 배포. 11-26 재측정: 주요 GET 60개 전부 30ms 이하</dd>
-        <dt>11-30</dt><dd>커밋 627 · PR 697(본인 144) · 테스트 413 · Notion 정본 04 v1.28 까지 반영</dd>
+        <dt>12-02~03</dt><dd>보안 전체 점검 후속 수정. 하루에 PR 22건 — AI 사진 읽기, 문서 안 AI 사용 기록, 워크스페이스 고정·순서, 협업 공간 열람 범위, 옛 앱의 편집 연결을 스키마 번호로 거절(4426). 앱 0.1.9</dd>
+        <dt>12-08</dt><dd>커밋 650 · PR 722(본인 167) · 테스트 432 · Notion 정본 04 v1.28 까지 반영</dd>
       </dl></div>
     </div>
     <details class="tech"><summary>기술 상세 보기</summary><ul class="dec">
@@ -555,7 +556,7 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
 </section>
 
 
-<footer>수치 출처: 각 프로젝트의 Notion 문서·데일리 리포트와 git 기록 (2026-11-30 기준).</footer>
+<footer>수치 출처: 각 프로젝트의 Notion 문서·데일리 리포트와 git 기록 (2026-12-08 기준).</footer>
 </div>
 <script>
 document.getElementById('copy').addEventListener('click',function(){

@@ -254,10 +254,10 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
       <dt>해결</dt><dd>자체 서버 한 대에 모으고, 문서·게시글·결재·근태를 도구로 읽는 AI 어시스턴트를 얹었습니다. AI 호출은 provider 모듈 한 곳으로만 나가게 경계를 두어 공급자를 바꿔도 나머지 코드는 그대로입니다.</dd>
     </dl>
     <div class="ledger">
-      <div><span class="v">413</span><span class="k">백엔드 테스트 함수</span></div>
+      <div><span class="v">432</span><span class="k">백엔드 테스트 함수</span></div>
       <div><span class="v">56ms</span><span class="k">통합검색 · 메시지 6만 건 규모</span></div>
       <div><span class="v">15.4ms</span><span class="k">채팅 전달 P95 · 동시편집 P95 7.1ms (실서버 실측)</span></div>
-      <div><span class="v">697</span><span class="k">머지된 PR(본인 144) · 백엔드는 단독</span></div>
+      <div><span class="v">722</span><span class="k">머지된 PR(본인 167) · 백엔드는 단독</span></div>
     </div>
     <dl class="ps"><dt>아키텍처</dt><dd>FastAPI 프로세스 하나가 REST · WebSocket(채팅·알림·presence) · Yjs 릴레이(pycrdt)를 함께 담고, PostgreSQL 16(FTS tsvector 생성 컬럼 + pgvector) · Redis(세션·presence) · MinIO(첨부) 를 쓴다. Caddy 가 사내 CA 인증서로 HTTPS 와 정적 프론트를 맡고, 외부 접속은 Tailscale. 직원 PC 의 Tauri 데스크톱 앱은 <span class="mono">/desktop/latest.json</span> 으로 서명된 자동 업데이트를 받는다. 구형 .hwp 변환(pyhwp)은 별도 컨테이너. AI 호출은 <span class="mono">app/ai/provider.py</span> 한 곳으로만 나가고, 임베딩은 사내 Ollama 의 bge-m3. 답변 생성은 백그라운드 태스크가 DB 에 쓰고 WebSocket 은 구독만 한다. 권한 판정은 서비스 계층 함수 한 곳(<span class="mono">can_view_*</span>)으로 모아 REST·검색·AI 도구가 같은 함수를 부른다. Alembic 마이그레이션, DB·첨부 일일 백업, Prometheus 지표, Docker Compose 로 서버 한 대에 배포. 회사별로 DB·api 컨테이너를 따로 띄우는 다중 스택(<span class="mono">infra/hosted</span>)도 준비.</dd></dl>
     <ul class="dec">
@@ -267,7 +267,7 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
       <li><span><b>보안 하드닝.</b> CSP를 Report-Only에서 실제 적용으로 승격했습니다. 로그아웃 시 Clear-Site-Data를 보내고, 첨부는 실제 글에 실린 파일만 올린 본인만 다시 쓸 수 있게 막았습니다.</span></li>
       <li><span><b>2인 트렁크 운영.</b> OpenAPI 계약 테스트로 FE↔BE 명세가 최신인지 CI가 검사합니다. 사람 대신 AI 교차 리뷰를 거쳐 self-merge하고, 하루 9~12건 PR 을 머지한 날도 있습니다. 계약이 바뀌면 당일 프론트가 인수하는 이슈 체계를 운영했습니다.</span></li>
       <li><span><b>파일 가져오기는 상한부터.</b> docx·xlsx·hwpx·hwp·pdf 를 편집기 문서로 바꾸면서, 결과가 Yjs 업데이트 하나가 되어 소켓 프레임 1MB 를 넘으면 본문이 통째로 사라지는 걸 찾았습니다. 글자 바이트가 아니라 Yjs 크기 어림으로 행·항목 경계에서 끊고, 변환은 세마포어 2건, XML 압축 해제 2MB·셀 2천만 칸 상한을 두었습니다.</span></li>
-      <li><span><b>끝은 날짜가 아니라 게이트.</b> 동시편집·채팅 지연을 실서버에서 재고 10-28 에 MVP 를 닫았고, 성공 기준별 테스트 162건을 다시 돌린 뒤 11-16 에 테스트 데이터를 비우고 실사용으로 넘겼습니다. 이후 2주간 직원 제보 39건을 머지해 앱 자동 업데이트로 내보냈습니다.</span></li>
+      <li><span><b>끝은 날짜가 아니라 게이트.</b> 동시편집·채팅 지연을 실서버에서 재고 10-28 에 MVP 를 닫았고, 성공 기준별 테스트 162건을 다시 돌린 뒤 11-16 에 테스트 데이터를 비우고 실사용으로 넘겼습니다. 이후 3주간 직원 제보 62건을 머지해 앱 자동 업데이트로 내보냈습니다(0.1.2 → 0.1.9).</span></li>
     </ul>
     <div class="deep">
       <div><h4>한 앱에 들어간 것 — 전부 백엔드 단독</h4>
@@ -310,7 +310,8 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
         <dt>11-11~13</dt><dd>회사별 다중 스택 인프라, PDF 가져오기, AI 가 새 문서 생성, 초기 비밀번호 강제 변경, 백업에 첨부 포함</dd>
         <dt>11-16</dt><dd><b>실사용 전환.</b> 테스트 데이터 비우고 직원 PC 에 .msi 설치. 사내 CA HTTPS, 앱 자동 업데이트, 기준별 테스트 162건 재검증. 이날 직원 제보로 PR 37건 머지(문서 잠금·개인 폴더·결재선 선택·완료 문서함·메시지 공감)</dd>
         <dt>11-17~27</dt><dd>유지보수 — 제보·개선 요청 39건 반영, 앱 0.1.2 → 0.1.6 자동 배포. 11-26 재측정: 주요 GET 60개 전부 30ms 이하</dd>
-        <dt>11-30</dt><dd>커밋 627 · PR 697(본인 144) · 테스트 413 · Notion 정본 04 v1.28 까지 반영</dd>
+        <dt>12-02~03</dt><dd>보안 전체 점검 후속 수정. 하루에 PR 22건 — AI 사진 읽기, 문서 안 AI 사용 기록, 워크스페이스 고정·순서, 협업 공간 열람 범위, 옛 앱의 편집 연결을 스키마 번호로 거절(4426). 앱 0.1.9</dd>
+        <dt>12-08</dt><dd>커밋 650 · PR 722(본인 167) · 테스트 432 · Notion 정본 04 v1.28 까지 반영</dd>
       </dl></div>
     </div>
     <div class="deep"><div><h4>트러블슈팅 — 운영일지에서</h4>
@@ -331,6 +332,8 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
 <tr><td>팩트체크 무응답 제보 (11-13)</td><td>감사 기록에 122초 간격 재시도 — 3만 자 계약서 85초, 웹 검색 켜면 120초 상한 초과</td><td>시간 상한 120 → 300초 (#614)</td><td>실서버 실측 2건으로 상한 근거</td></tr>
 <tr><td>재부팅한 날 백업이 없음 — 실서버 7일분 (11-13)</td><td>backup 이 db 와 같이 떠서 pg_dump 가 Connection refused 뒤 24시간 잠. 첨부(MinIO) 는 백업에 없었음</td><td>pg_isready 대기 + 실패 시 1시간 뒤 재시도, 첨부 tgz 14일 보관, 복구는 검증 뒤 볼륨 비움 (#604)</td><td>복구 리허설 통과</td></tr>
 <tr><td>채팅 /ai 가 앞 질문을 모름 (11-16 제보)</td><td>설계가 "그 메시지와 첨부만"</td><td>그 방의 최근 대화를 턴으로 넣되, 편집된 질문·실패 문답은 제외 (#625)</td><td>보안 리뷰 지적 4건 반영</td></tr>
+<tr><td>업데이트 안 한 앱이 문서를 열기만 해도 내용이 사라짐 (12-02)</td><td>편집기(y-tiptap)가 자기 스키마에 없는 새 노드를 만나면 Y.Doc 에서 지우고 그 삭제가 전원에게 퍼짐</td><td>편집기가 스키마 번호를 보내고, 서버가 최소 번호 미만이면 4426 으로 연결 거절 (#719)</td><td>프론트 먼저 머지 → 백엔드 순서로 배포, 옛 앱은 읽기만</td></tr>
+<tr><td>로그인이 몰리면 DB 풀이 마름 (12-02 보안 점검)</td><td>argon2 해시 검증 동안 DB 커넥션을 쥐고 있음. IP 기준 한도는 사내 NAT 로 전원이 한 주소라 함께 잠길 수 있었음</td><td>사용자 행을 읽고 커밋한 뒤 검증, 로그인 동시 실행 수 제한, IP 한도는 사내 서버에서만 끔 (#707)</td><td>이메일 기준 한도 10회는 유지, 리뷰 후속 반영</td></tr>
 <tr><td>CI 가 간헐적으로 KeyError (11-16)</td><td>감사 기록을 정렬 없이 [-1] 로 집음 — 한 트랜잭션 안은 at 이 같고 id 는 랜덤 uuid</td><td>reason 으로 골라냄 (#657)</td><td>#655 CI 재현 후 green</td></tr>
 </tbody></table></div>
     </div></div>
@@ -703,7 +706,7 @@ footer{color:var(--muted);font-size:12.5px;font-family:var(--f-mono);text-align:
   </div>
 </section>
 
-<footer>수치 출처: 각 프로젝트의 Notion 문서·데일리 리포트와 git 기록 (2026-11-30 기준). 지연 시간 중 '로컬 측정'은 네트워크 구간을 뺀 값입니다.</footer>
+<footer>수치 출처: 각 프로젝트의 Notion 문서·데일리 리포트와 git 기록 (2026-12-08 기준). 지연 시간 중 '로컬 측정'은 네트워크 구간을 뺀 값입니다.</footer>
 </div>
 <script>
 document.getElementById('copy').addEventListener('click',function(){
